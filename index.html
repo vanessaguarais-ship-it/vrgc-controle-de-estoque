@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2942">
+  <meta name="description" content="Controle compartilhado de materiais e movimentações de estoque.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SPIM">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <title>SPIM — Controle de estoque</title>
+</head>
+<body>
+  <main id="authView" class="auth-view" hidden>
+    <section class="auth-card">
+      <a class="brand brand-dark" href="./" aria-label="SPIM início">
+        <span class="brand-mark">S</span>
+        <span><strong>SPIM</strong><small>Controle de materiais</small></span>
+      </a>
+      <div id="setupNotice" class="notice" hidden>
+        <h1>Configuração necessária</h1>
+        <p>Conecte este app ao seu projeto Supabase para entrar e sincronizar os dados entre usuários.</p>
+        <p>Consulte as etapas de configuração no README do repositório.</p>
+      </div>
+      <form id="loginForm" class="form-stack">
+        <div>
+          <h1>Acesse seu estoque</h1>
+          <p class="muted">Entre com a conta que foi autorizada pelo administrador.</p>
+        </div>
+        <label>E-mail<input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label>Senha<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <button id="loginButton" class="button button-primary" type="submit">Entrar</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="accessView" class="auth-view" hidden>
+    <section class="auth-card">
+      <a class="brand brand-dark" href="./">
+        <span class="brand-mark">S</span>
+        <span><strong>SPIM</strong><small>Controle de materiais</small></span>
+      </a>
+      <div class="notice">
+        <h1>Acesso ainda não liberado</h1>
+        <p id="accessMessage">Sua conta não está autorizada para este estoque compartilhado.</p>
+        <p>Peça ao administrador para adicionar seu e-mail à lista de usuários no Supabase.</p>
+      </div>
+      <button id="accessSignOut" class="button button-secondary" type="button">Sair</button>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="./">
+        <span class="brand-mark">S</span>
+        <span><strong>SPIM</strong><small>Controle de materiais</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Navegação principal">
+        <a class="nav-link active" href="#dashboard"><span aria-hidden="true">▦</span> Visão geral</a>
+        <a class="nav-link" href="#materials"><span aria-hidden="true">▤</span> Materiais</a>
+        <a class="nav-link" href="#movements"><span aria-hidden="true">↕</span> Movimentações</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="sync-indicator"><i></i> Dados sincronizados</span>
+        <button id="installButton" class="button button-install" type="button" hidden>Instalar aplicativo</button>
+        <div class="user-box">
+          <span id="userInitial" class="avatar">U</span>
+          <span id="userEmail" class="user-email"></span>
+          <button id="signOutButton" class="icon-button" type="button" aria-label="Sair">↪</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-content">
+      <header class="mobile-header">
+        <a class="brand brand-dark" href="./">
+          <span class="brand-mark">S</span><span><strong>SPIM</strong></span>
+        </a>
+        <button id="mobileSignOut" class="icon-button" type="button" aria-label="Sair">↪</button>
+      </header>
+      <div class="content-wrap">
+        <section id="dashboard" class="page-section">
+          <div class="page-heading">
+            <div><p class="eyebrow">PAINEL DE CONTROLE</p><h1>Visão geral</h1><p class="muted">Acompanhe o estoque compartilhado da sua equipe.</p></div>
+            <button class="button button-primary" data-open-material type="button"><span aria-hidden="true">＋</span> Novo material</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-label">Materiais cadastrados</span><strong id="statMaterials">—</strong><span class="stat-note">itens diferentes</span></article>
+            <article class="stat-card"><span class="stat-label">Unidades em estoque</span><strong id="statUnits">—</strong><span class="stat-note">quantidade total</span></article>
+            <article class="stat-card"><span class="stat-label">Estoque baixo</span><strong id="statLow" class="warning-text">—</strong><span class="stat-note">abaixo do mínimo</span></article>
+            <article class="stat-card"><span class="stat-label">Valor estimado</span><strong id="statValue">—</strong><span class="stat-note">com base no custo unitário</span></article>
+          </div>
+          <section class="panel">
+            <div class="panel-heading">
+              <div><h2>Materiais recentes</h2><p class="muted">Visão rápida dos itens cadastrados.</p></div>
+              <a class="text-link" href="#materials">Ver todos <span aria-hidden="true">→</span></a>
+            </div>
+            <div id="dashboardTable" class="table-wrap"></div>
+          </section>
+        </section>
+
+        <section id="materials" class="page-section" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">CADASTRO</p><h1>Materiais</h1><p class="muted">Cadastre, edite e acompanhe os níveis de estoque.</p></div>
+            <button class="button button-primary" data-open-material type="button"><span aria-hidden="true">＋</span> Novo material</button>
+          </div>
+          <section class="panel">
+            <div class="toolbar">
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar por nome, código ou categoria" aria-label="Buscar materiais"></label>
+              <label class="filter-label"><input id="lowStockFilter" type="checkbox"> Somente estoque baixo</label>
+              <button id="exportButton" class="button button-secondary" type="button">Exportar CSV</button>
+            </div>
+            <div id="materialsTable" class="table-wrap"></div>
+          </section>
+        </section>
+
+        <section id="movements" class="page-section" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">HISTÓRICO</p><h1>Movimentações</h1><p class="muted">Entradas e saídas registradas pela equipe.</p></div>
+          </div>
+          <section class="panel"><div id="movementsTable" class="table-wrap"></div></section>
+        </section>
+        <p class="footer-note">SPIM · Seus dados são compartilhados somente com usuários autorizados.</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegação móvel">
+    <a class="mobile-nav-link active" href="#dashboard"><span aria-hidden="true">▦</span><small>Início</small></a>
+    <a class="mobile-nav-link" href="#materials"><span aria-hidden="true">▤</span><small>Materiais</small></a>
+    <a class="mobile-nav-link" href="#movements"><span aria-hidden="true">↕</span><small>Movimentos</small></a>
+  </nav>
+
+  <dialog id="materialDialog" class="dialog">
+    <form id="materialForm" class="dialog-form">
+      <div class="dialog-heading"><div><p class="eyebrow">CADASTRO</p><h2 id="materialDialogTitle">Novo material</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+      <input id="materialId" type="hidden">
+      <div class="form-grid">
+        <label class="span-2">Nome do material<input id="materialName" maxlength="120" required></label>
+        <label>Código / SKU<input id="materialSku" maxlength="60"></label>
+        <label>Categoria<input id="materialCategory" maxlength="80"></label>
+        <label>Unidade<input id="materialUnit" maxlength="20" value="un" required></label>
+        <label>Localização<input id="materialLocation" maxlength="100"></label>
+        <label>Quantidade atual<input id="materialQuantity" type="number" min="0" step="0.001" value="0" required></label>
+        <label>Estoque mínimo<input id="materialMinimum" type="number" min="0" step="0.001" value="0" required></label>
+        <label class="span-2">Custo unitário (R$)<input id="materialCost" type="number" min="0" step="0.01" value="0" required></label>
+      </div>
+      <p id="materialEditHint" class="form-hint" hidden>Para manter o histórico, ajuste o saldo pela opção “Movimentar estoque”.</p>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button id="saveMaterialButton" class="button button-primary" type="submit">Salvar material</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="movementDialog" class="dialog">
+    <form id="movementForm" class="dialog-form">
+      <div class="dialog-heading"><div><p class="eyebrow">ESTOQUE</p><h2>Movimentar estoque</h2><p id="movementMaterialLabel" class="muted"></p></div><button class="icon-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+      <input id="movementMaterialId" type="hidden">
+      <label>Tipo de movimentação<select id="movementType"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+      <label>Quantidade<input id="movementQuantity" type="number" min="0.001" step="0.001" required></label>
+      <label>Observação (opcional)<input id="movementNote" maxlength="250"></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button id="saveMovementButton" class="button button-primary" type="submit">Registrar movimentação</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./src/config.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>

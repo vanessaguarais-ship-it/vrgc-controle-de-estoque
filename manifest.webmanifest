@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "SPIM — Controle de Estoque",
+  "short_name": "SPIM",
+  "description": "Controle compartilhado de materiais e estoque",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f2942",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
