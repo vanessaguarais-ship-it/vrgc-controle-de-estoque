@@ -10,9 +10,9 @@ O repositório publica o site pelo GitHub Pages. Em **Settings → Pages**, sele
 
 O app precisa de um projeto Supabase para sincronizar os dados. A publicação do código, sozinha, não cria esse banco.
 
-1. Crie um projeto no [Supabase](https://supabase.com/).
+1. Crie um projeto no [Supabase](https://supabase.com/). O Project URL e a chave pública são gerados pelo Supabase; não é possível gerá-los no GitHub.
 2. No **SQL Editor**, execute o arquivo [`supabase/schema.sql`](supabase/schema.sql).
-3. Em **Project Settings → API**, copie a Project URL e a chave `anon`/publishable para `src/config.js`. Essa chave pública pode estar no site; nunca use a `service_role`/secret key no navegador.
+3. Em **Project Settings → API**, copie a Project URL e a chave `anon`/publishable. No repositório, abra **Settings → Secrets and variables → Actions** e crie a variável `SPIM_SUPABASE_URL` com a URL e o secret `SPIM_SUPABASE_ANON_KEY` com a chave pública. O workflow injeta esses valores na publicação; nunca use a `service_role`/secret key no navegador.
 4. Em **Authentication → Users**, convide os usuários. Para autorizar cada pessoa, execute no SQL Editor, substituindo o e-mail:
 
    ```sql
@@ -21,7 +21,7 @@ O app precisa de um projeto Supabase para sincronizar os dados. A publicação d
    on conflict (user_id) do update set active = true;
    ```
 
-5. Se o cadastro público estiver habilitado, desabilite-o em **Authentication → Settings**. Apenas membros adicionados a `app_members` podem ver ou alterar o estoque. Depois de alterar `src/config.js`, faça commit/push para republicar.
+5. Se o cadastro público estiver habilitado, desabilite-o em **Authentication → Settings**. Apenas membros adicionados a `app_members` podem ver ou alterar o estoque.
 
 Usuários autorizados entram com o e-mail e a senha da conta Supabase. Os materiais e as movimentações são compartilhados entre eles; cada movimento registra o usuário que o fez. Para revogar acesso, defina `active = false` para esse membro em `app_members`.
 
